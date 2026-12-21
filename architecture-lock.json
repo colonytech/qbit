@@ -1,0 +1,76 @@
+{
+  "schema": "colony.architecture_lock.v1",
+  "repo": "colonytech/qubit",
+  "enforce_lowercase": true,
+  "enforce_cavity_confinement": true,
+  "lean_spec": {
+    "require_lean_first": true,
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "root": "proofs/lean",
+    "required_files": [
+      "policy.lean",
+      "algebra.lean",
+      "reverse_uno.lean",
+      "jolt_spec.lean",
+      "cavity_core.lean",
+      "intent_header.lean",
+      "model.lean"
+    ],
+    "required_theorems": [
+      "native_needs_lean",
+      "retire_needs_native",
+      "preserves_distinction",
+      "future_separates",
+      "capped_impl_violates_full_domain",
+      "host_only_renderer_violates_faithfulness",
+      "fallback_runtime_violates_strip_ablation",
+      "coupled_roundtrip",
+      "list_tail_undo_not_injective",
+      "overwrite_store_not_injective",
+      "decoupled_generation_breaks_confinement",
+      "original_intent_immutable",
+      "continuity_drift_rejected",
+      "partition_reduces_candidates",
+      "closed_lexicon_rejects_unknown",
+      "address_roundtrip",
+      "address_unique",
+      "local_inverse",
+      "undo_site",
+      "cz_inverse",
+      "y_order",
+      "interference",
+      "half_turn",
+      "parity_swaps",
+      "z_marginal",
+      "z_pair",
+      "phase_rewind",
+      "phase_confined",
+      "prefix_rank"
+    ],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "min_zero_import_wasm": 1,
+  "mandatory_native_symbols": [
+    "q_init",
+    "q_gate",
+    "q_cz",
+    "q_bit",
+    "q_same",
+    "q_even",
+    "q_phase",
+    "q_used",
+    "q_bytes",
+    "q_ptr"
+  ],
+  "forbidden_patterns": [
+    "\\bforce(?:Js)?Fallback\\b",
+    "\\bMath\\.min\\s*\\(\\s*100_?000n?\\b",
+    "\\bnew\\s+(?:CompressionStream|DecompressionStream)\\s*\\(",
+    "\\bindexedDB\\.open\\b"
+  ],
+  "enforce_affirmative_language": true
+}

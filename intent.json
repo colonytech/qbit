@@ -1,0 +1,27 @@
+{
+  "schema": "leanonme.idekontrakt.v1",
+  "created_utc": "2026-12-21T22:38:07Z",
+  "updated_utc": "2026-12-21T22:38:07Z",
+  "step": 0,
+  "original_intent": "represent complementary ghz branches on nested pbit addresses and measure interference with fixed state",
+  "original_intent_sha256": "58090eefb1147efadd8c5168a4ca3bfbbd136d50cb513531946b7a0e4214ab76",
+  "criteria": "exact parity, local inverse, dense agreement, native and wasm agreement, 4096 model bytes",
+  "criteria_sha256": "e25e7188e2ed73af9dbc3750c1f4cc38f32dcf82cd9fde3d5c2ed08d16bfe3f8",
+  "discovered_refinements": [],
+  "discovered_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "rule_lock_bound": true,
+  "rule_lock_sha256": "c3a43c6b3247168e982115f1e63958327a6c15755e1f415fd14d95f536be994e",
+  "previous_continuity_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "continuity_sha256": "f3327307d2ac888addb5ada52dee281044f55db12be19c0b6eda55bc04552817",
+  "chain": [
+    {
+      "step": 0,
+      "original_intent_sha256": "58090eefb1147efadd8c5168a4ca3bfbbd136d50cb513531946b7a0e4214ab76",
+      "discovered_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "criteria_sha256": "e25e7188e2ed73af9dbc3750c1f4cc38f32dcf82cd9fde3d5c2ed08d16bfe3f8",
+      "rule_lock_sha256": "c3a43c6b3247168e982115f1e63958327a6c15755e1f415fd14d95f536be994e",
+      "previous_continuity_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "continuity_sha256": "f3327307d2ac888addb5ada52dee281044f55db12be19c0b6eda55bc04552817"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@colonytech/qubit",
+  "version": "1.0.0",
+  "description": "exact ghz interference over nested pbit addresses in 4096 bytes of state",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "qubit": "bin/qubit.mjs"
+  },
+  "files": [
+    "bin",
+    "native",
+    "wasm/qubit.wasm",
+    "assets",
+    "architecture-lock.json",
+    "proofs/lean",
+    "makefile",
+    "tools",
+    "lean-toolchain",
+    "intent.json",
+    "readme.md",
+    "license"
+  ],
+  "scripts": {
+    "start": "node bin/qubit.mjs demo",
+    "test": "node bin/qubit.mjs verify",
+    "verify": "make verify"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.colony.technology/qubit.git"
+  }
+}
