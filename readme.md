@@ -6,11 +6,15 @@
 
 # qbit
 
-**qbit is a quantum bit implemented in software.**
+**qbit is an infinitely nestable quantum bit on silicon.**
 
-prepare a state. turn its phase. interfere the amplitudes. entangle a second qubit. then run the circuit backward and recover all **4,096 bytes** of the initial state.
+in softspace it takes the same **4,096 bytes** to hold two entangled ghz registers as it does to hold one.
 
-the same c11 core runs on classical silicon and in zero-import webassembly. choose the layout for the circuit.
+each register has its own clock. you can run one forward and the other backward, then entangle them by linking a single site on each side.
+
+reverse the circuit and you get every byte back.
+
+the c11 core models the quantum state on a classical processor. it runs natively or in zero-import webassembly.
 
 | command | state in 4,096 bytes | operations |
 | --- | --- | --- |
@@ -208,7 +212,7 @@ the native codec follows the jolt pass h fabric at revision `2476d6eaa1e83de2075
 
 at $10^{30}$ sites per side, arbitrary masks of weight 350 give $\binom{2\cdot10^{30}}{350}$ distinct possibilities. these need 32,772 bits, four more than the whole register. 320 is the packed implementation limit. 349 is an upper bound for arbitrary simultaneous flips under this budget.
 
-the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `circuit` when gates create additional branches. the software calculates quantum states and measurement statistics on a classical processor.
+the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `circuit` when gates create additional branches.
 
 one webassembly instance owns one fixed 64 kib page of linear memory. the state occupies 4,096 bytes of that page. the node runtime, input circuit and optional 4,096-byte comparison snapshot use host memory. the inverse uses the supplied circuit. the kernel stores no history.
 

@@ -1,7 +1,7 @@
 {
   "name": "@colonytech/qbit",
   "version": "1.2.0",
-  "description": "a quantum bit in software · exact interference, entanglement and reversible circuits in 4,096 bytes of state",
+  "description": "an infinitely nestable quantum bit on silicon · exact interference, entanglement and reversible circuits in softspace · 4,096 bytes of state",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
