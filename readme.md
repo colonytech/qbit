@@ -63,7 +63,28 @@ $$
 \frac{1+\cos\left((p+2f-k)\pi/2\right)}{2}.
 $$
 
-the kernel finds $f$ with a binary search over the sorted flip addresses. it evaluates the angle in integer quarter turns. the mark draws the two complementary amplitude curves. their squared radii trace the two parity probabilities.
+the kernel finds $f$ with a binary search over the sorted flip addresses. it evaluates the angle in integer quarter turns.
+
+## the mark
+
+let $q=(p+2f-k)\bmod 4$. the two parity outcomes have the following coordinates on the complex plane.
+
+$$
+z_{\text{even}}=1+i^q,\qquad z_{\text{odd}}=i(1-i^q).
+$$
+
+the factor $i$ turns the odd amplitude by a quarter turn and preserves its length. divide each squared distance from the origin by four to get the corresponding probability. adding two to $q$ exchanges those probabilities.
+
+| $q$ | even point | odd point | even probability |
+| ---: | ---: | ---: | ---: |
+| 0 | $2$ | $0$ | 1 |
+| 1 | $1+i$ | $1+i$ | ½ |
+| 2 | $0$ | $2i$ | 0 |
+| 3 | $1-i$ | $-1+i$ | ½ |
+
+the points lie on two unit circles centred at $1$ and $i$. the circles meet at right angles at $0$ and $1+i$. their common chord sets the cut. the full span of three units maps to 377 drawing units. the cut takes its width from the 29-unit stroke of pbit.
+
+at $q=1$ the points coincide. at $q=3$ they lie on opposite sides of the origin. both give even parity half the time. if the first site is clear, change its measurement from x to y. the first case now always gives even parity. the second always gives odd parity.
 
 ## memory and scope
 
