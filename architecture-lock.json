@@ -15,7 +15,8 @@
       "cavity_core.lean",
       "intent_header.lean",
       "model.lean",
-      "link.lean"
+      "link.lean",
+      "exact.lean"
     ],
     "required_theorems": [
       "native_needs_lean",
@@ -58,7 +59,17 @@
       "tick_four",
       "child_four",
       "clock_projection",
-      "clock_inverse"
+      "clock_inverse",
+      "t_inverse",
+      "cx_inverse",
+      "root_squared",
+      "reduce_root",
+      "root_reduce",
+      "h_inverse",
+      "t_born",
+      "root_born",
+      "h_born",
+      "hth_born"
     ],
     "allowed_axioms": [
       "propext",
@@ -90,7 +101,13 @@
     "q_capacity",
     "q_soft_init",
     "q_drive",
-    "q_clock"
+    "q_clock",
+    "q_exact_init",
+    "q_exact_gate",
+    "q_exact_n",
+    "q_exact_k",
+    "q_exact_coeff",
+    "q_exact_prob"
   ],
   "forbidden_patterns": [
     "\\bforce(?:Js)?Fallback\\b",

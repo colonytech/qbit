@@ -1,7 +1,7 @@
 {
   "name": "@colonytech/qbit",
-  "version": "1.1.0",
-  "description": "exact ghz interference and reversible coupling of two registers in 4096 bytes",
+  "version": "1.2.0",
+  "description": "a quantum bit in software · exact interference, entanglement and reversible circuits in 4,096 bytes of state",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
@@ -19,10 +19,11 @@
     "lean-toolchain",
     "intent.json",
     "readme.md",
-    "license"
+    "license",
+    "docs"
   ],
   "scripts": {
-    "start": "node bin/qbit.mjs demo",
+    "start": "node bin/qbit.mjs interfere",
     "test": "node bin/qbit.mjs verify",
     "verify": "make verify"
   },
@@ -32,5 +33,6 @@
   "repository": {
     "type": "git",
     "url": "https://git.colony.technology/qbit.git"
-  }
+  },
+  "homepage": "https://git.colony.technology/qbit"
 }

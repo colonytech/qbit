@@ -5,7 +5,7 @@
 /* Two base-10^15 digits. Sizes are inclusive through (10^15, 0).
  * Site indices are zero based, strictly smaller than the configured size.
  * All operations refer to the current register in this module instance. */
-enum q_gate_id { Q_X, Q_Y, Q_Z, Q_S, Q_SDG };
+enum q_gate_id { Q_X, Q_Y, Q_Z, Q_S, Q_SDG, Q_H, Q_T, Q_TDG, Q_CX, Q_CZ, Q_SWAP };
 enum q_status { Q_OK = 0, Q_INVALID = -1, Q_FULL = -2 };
 int q_init(uint64_t hi, uint64_t lo, unsigned phase);
 int q_gate(unsigned gate, uint64_t bank, uint64_t offset);
@@ -37,4 +37,15 @@ int q_soft_init(uint64_t ah,uint64_t al,uint64_t bh,uint64_t bl,unsigned pa,unsi
 /* 0 and 1 drive a and b. 2 drives both and links them. */
 int q_drive(unsigned which, int32_t steps);
 int q_clock(unsigned which);
+/* exact circuit mode. site zero is the low bit. cx takes control first.
+ * use second=0 for single-site gates. a rejected gate preserves the slab.
+ * amplitude = sum(coeff[j] * exp(i*pi*j/4)) / sqrt(2)^k.
+ * probability = (prob[0]+sqrt(2)*prob[1])/2^k. invalid queries return
+ * INT32_MIN for coefficients and INT64_MIN for probability terms. */
+int q_exact_init(unsigned n, unsigned basis);
+int q_exact_gate(unsigned op, unsigned first, unsigned second);
+int q_exact_n(void);
+int q_exact_k(void);
+int32_t q_exact_coeff(unsigned i, unsigned part);
+int64_t q_exact_prob(unsigned i, unsigned part);
 #endif

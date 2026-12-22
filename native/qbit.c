@@ -1,4 +1,4 @@
-/* Exact one- or two-register GHZ simulation. Each local state uses
+/* qbit uses one slab for exact circuits or ghz registers. Each ghz state uses
  * complementary strings. The joint state adds one bilinear phase sign.
  * See proofs/lean/model.lean and proofs/lean/link.lean. */
 #include "qbit.h"
@@ -41,6 +41,10 @@ static uint64_t decode(unsigned i) {
     return ((p.x>>4)&0x7ffffu) | ((uint64_t)((p.y>>4)&0x7ffffu)<<19) |
            ((uint64_t)((p.z>>5)&0x3ffffu)<<38);
 }
+static int exact_mode(void) { return soft() && ((slab.cells[0].w>>21)&3u)==1u; }
+
+#include "exact.inc"
+
 static unsigned control(void) {
     return soft() ? PAIR | ((unsigned)decode(0)&31u) : state.header.phase;
 }
@@ -64,8 +68,8 @@ static int size_ok(site n) {
     return n.offset < RADIX && (n.bank || n.offset) &&
            (n.bank < RADIX || (n.bank == RADIX && !n.offset));
 }
-static int ready(void) { return soft() || state.header.count >= ONE; }
-static int paired(void) { return (control() & PAIR) != 0; }
+static int ready(void) { return !exact_mode() && (soft() || state.header.count >= ONE); }
+static int paired(void) { return !exact_mode() && (control() & PAIR) != 0; }
 static unsigned phase_of(unsigned side) { return (control() >> (2u*side)) & 3u; }
 static unsigned count(void) { return soft() ? ((unsigned)decode(0)>>5)&127u : state.header.count & COUNT_MASK; }
 static unsigned left_count(void) { return soft() ? ((unsigned)decode(0)>>12)&127u : (state.header.count >> 9) & COUNT_MASK; }
@@ -75,7 +79,7 @@ static site length(unsigned side) {
 }
 static site key(unsigned side, site s) { s.bank |= SIDE*side; return s; }
 static int valid(unsigned side, site s) {
-    return side <= 1u && s.offset < RADIX && before(s,length(side));
+    return !exact_mode() && side <= 1u && s.offset < RADIX && before(s,length(side));
 }
 static int prefix(unsigned side, site k) {
     return k.offset < RADIX && !before(length(side),k);
@@ -84,7 +88,7 @@ int q_phase(void) { return ready() && !paired() ? (int)phase_of(0) : Q_INVALID; 
 int q_pair_phase(unsigned side) { return paired() && side<=1u ? (int)phase_of(side) : Q_INVALID; }
 int q_rank(void) { return paired() ? 1 + !!(control() & EDGE) : Q_INVALID; }
 int q_used(void) { return ready() ? (int)count() : Q_INVALID; }
-int q_capacity(void) { return soft() ? (int)SOFT_SLOTS : paired() ? (int)PAIR_SLOTS : (int)SLOTS; }
+int q_capacity(void) { return exact_mode() ? 0 : soft() ? (int)SOFT_SLOTS : paired() ? (int)PAIR_SLOTS : (int)SLOTS; }
 int q_bytes(void) { return (int)sizeof(state); }
 const void *q_ptr(void) { return &slab; }
 
@@ -284,13 +288,13 @@ int q_joint(uint64_t a, uint64_t b, uint64_t c, uint64_t d, unsigned outcome) {
  * the period of their composition with the cross gate divide four.
  * Negative steps therefore use the same residue law as positive ones. */
 int q_clock(unsigned which) {
-    if (!soft() || which>2u) return INT32_MIN;
+    if (!soft() || exact_mode() || which>2u) return INT32_MIN;
     uint64_t both=decode(which==2u ? 0u : 5u);
     int value=(int)((both>>(which ? 28u : 0u))&MASK28);
     return value>=134217728 ? value-268435456 : value;
 }
 int q_drive(unsigned which, int32_t steps) {
-    if (!soft() || which>2u) return Q_INVALID;
+    if (!soft() || exact_mode() || which>2u) return Q_INVALID;
     site last=length(1);
     if (!last.offset) { --last.bank; last.offset=RADIX; }
     --last.offset;

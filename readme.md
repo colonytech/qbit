@@ -6,21 +6,74 @@
 
 # qbit
 
-let two registers evolve independently. link one site from each. their measured parities now agree. change the phase on one side and the parities disagree. each side still gives a fair coin.
+**qbit is a quantum bit implemented in software.**
 
-**qbit** is an exact classical simulator for a family of ghz states. two nested [pbit](https://git.colony.technology/pbit) coordinates select one of up to $10^{30}$ logical sites per register. a single register or a linked pair occupies **4,096 bytes total**. the 6,400-byte bundled webassembly module has zero imports. it uses one fixed 64 kib page of linear memory.
+prepare a state. turn its phase. interfere the amplitudes. entangle a second qubit. then run the circuit backward and recover all **4,096 bytes** of the initial state.
+
+the same c11 core runs on classical silicon and in zero-import webassembly. choose the layout for the circuit.
+
+| command | state in 4,096 bytes | operations |
+| --- | --- | --- |
+| `circuit` | every complex amplitude of 1 to 7 qubits | hadamard, t, controlled-x, toffoli and their inverses |
+| `run` | a ghz register with up to $10^{30}$ sites | local gates, controlled-z and parity measurements |
+| `pair` | two such registers in one softerspace cavity | independent clocks, cross-register gates and joint measurements |
 
 ## run
 
-use node 20 or later. the demo runs directly from a clone.
+use node 20 or later. the [canonical repository](https://git.colony.technology/qbit) includes the executable module.
 
 ```sh
 git clone https://git.colony.technology/qbit.git
 cd qbit
+node bin/qbit.mjs
+```
+
+## phase into probability
+
+start with two qubits in $|00\rangle$. the first hadamard gives the right qubit two paths of equal weight. the t gate turns one path by $\pi/4$. the second hadamard recombines the paths. a controlled-x entangles the two qubits.
+
+```sh
+node bin/qbit.mjs circuit --sites 2 h@0 t@0 h@0 cx@0,1 --rewind
+```
+
+| outcome | exact probability | decimal |
+| --- | ---: | ---: |
+| `00` | $(2+\sqrt{2})/4$ | 0.8535533906 |
+| `01` | $0$ | 0 |
+| `10` | $0$ | 0 |
+| `11` | $(2-\sqrt{2})/4$ | 0.1464466094 |
+
+remove `t@0` and both hadamards cancel. the result is always `00`. replace `t@0` with `z@0` and the result is always `11`. the phase sets the outcome.
+
+site zero is the rightmost bit. write the control before the target. use `--basis` to set the input, `--shot` to draw one outcome from the exact probabilities and `--rewind` to check the inverse. these commands prepare a bell pair and apply a toffoli gate to three qubits.
+
+```sh
+node bin/qbit.mjs circuit --sites 2 h@0 cx@0,1 --shot --rewind
+node bin/qbit.mjs circuit --basis 011 ccx@0,1,2 --rewind
+```
+
+the kernel applies `x y z s sdg h t tdg cx cz swap`. the input reader expands `ccx` into fifteen gates. the hadamard, t and controlled-x gates form a universal gate set. qbit computes each accepted circuit exactly with integer arithmetic.
+
+## exact amplitudes
+
+let $w=e^{i\pi/4}$. each occupied basis state gives four amplitude coefficients and two probability coefficients. the register shares one exponent $k$.
+
+$$
+\alpha = \frac{a+bw+cw^2+dw^3}{(\sqrt{2})^k},\qquad
+|\alpha|^2 = \frac{s+t\sqrt{2}}{2^k}.
+$$
+
+each amplitude occupies two pass h particles. each particle holds two signed 27-bit coefficients. the 256 particles hold up to 128 amplitudes. a hadamard removes common factors of $\sqrt{2}$ before it commits the result. a step that requires $k>50$ returns `Q_FULL` and preserves every byte. the decimal column is for display. sampling compares integers against the exact probabilities.
+
+## linked registers
+
+two nested [pbit](https://git.colony.technology/pbit) coordinates select a site in each structured register. let both registers evolve independently. link one site from each. their measured parities now agree. change the phase on one side and the parities disagree. each side still gives a fair coin.
+
+```sh
 node bin/qbit.mjs entangle
 ```
 
-the demo uses $10^{30}$ sites per side. it flips the last site of a and site one of b, then turns the phase of each side in opposite directions. one controlled-z connects the last site of a to site zero of b. each row gives the exact probabilities for repeating the circuit up to that step and measuring all sites in x. the inverse circuit restores every byte.
+this circuit uses $10^{30}$ sites per side. it flips the last site of a and site one of b, then turns the phase of each side in opposite directions. one controlled-z connects the last site of a to site zero of b. each row gives the exact probabilities for repeating the circuit up to that step and measuring all sites in x. the inverse circuit restores every byte.
 
 | step | schmidt rank | even, even | even, odd | odd, even | odd, odd |
 |---|---:|---:|---:|---:|---:|
@@ -68,7 +121,7 @@ node bin/qbit.mjs run --sites 3 x@0 s@0 --y-prefix 1 --pair 0,1 --rewind
 
 the parity is always even. the two z results always differ. `--shot` samples each setting independently. `--rewind` runs the inverse gates in reverse order and compares every register byte with the starting state.
 
-## representation
+## ghz representation
 
 the first branch is a bit string $u$. the second branch is its complement. a single phase index $p$ selects one of four relative phases.
 
@@ -149,15 +202,15 @@ single mode holds a 16-byte size, a 16-byte header and 254 addresses of 16 bytes
 
 the default pair uses the composite reversible evolution from [softerspace section 5.3.3](https://datatracker.ietf.org/doc/draft-lmtlssss-softspace/04/). one 4,096-byte cavity contains 256 pass h particles. six hold sizes, phases, coupling, counts and three clocks. 250 hold the two-digit addresses of up to **125** simultaneous flips across both children. the trit selects the child. the 126th distinct flip leaves every byte unchanged.
 
-the native codec follows the jolt pass h fabric at revision `2476d6eaa1e83de2075cd649e0eeb084122ce9e2`. each particle holds 56 payload bits, one trit, a vessel index and 17 parity bits. this experiment tests the reversible model and the jolt carrier layout. full pure-softspace certification also requires authenticated integrity, operating-system i/o measurements and independent sealed replay.
+the native codec follows the jolt pass h fabric at revision `2476d6eaa1e83de2075cd649e0eeb084122ce9e2`. each particle holds 56 payload bits, one trit, a vessel index and 17 parity bits. the checks cover the reversible model and the jolt carrier layout.
 
 `pair --packed` trades the particle layout and clocks for more addresses. it uses 32 bytes for two sizes, 16 for the shared header, 4,040 for 320 sorted addresses and eight for read padding. each packed address uses two 50-bit digits and one side bit. the 321st distinct flip returns `Q_FULL` and leaves all bytes unchanged. each phase gate, link and mesh uses the existing header, even at full capacity.
 
 at $10^{30}$ sites per side, arbitrary masks of weight 350 give $\binom{2\cdot10^{30}}{350}$ distinct possibilities. these need 32,772 bits, four more than the whole register. 320 is the packed implementation limit. 349 is an upper bound for arbitrary simultaneous flips under this budget.
 
-the address range describes where a gate can act. the two branches and their shared phase determine which states fit. general quantum circuits can produce additional branches and require a different representation. this simulator runs on classical hardware.
+the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `circuit` when gates create additional branches. the software calculates quantum states and measurement statistics on a classical processor.
 
-one module instance owns one cavity. the register occupies part of that single memory page. the node runtime, input circuit and optional 4,096-byte comparison snapshot use host memory. the inverse uses the supplied circuit. the kernel stores no history.
+one webassembly instance owns one fixed 64 kib page of linear memory. the state occupies 4,096 bytes of that page. the node runtime, input circuit and optional 4,096-byte comparison snapshot use host memory. the inverse uses the supplied circuit. the kernel stores no history.
 
 ## reproduce
 
@@ -167,6 +220,8 @@ make -B verify
 ```
 
 `npm test` runs the bundled module. the full build needs make, python 3, lean 4.35.0, a c11 compiler and clang with wasm-ld. set `WASM_CC` to select a clang installation.
+
+[exact.lean](proofs/lean/exact.lean) proves gate identities, factor reduction and probability relations. [check-exact.mjs](tools/check-exact.mjs) checks all seven widths against an independent calculation. it compares both native builds and webassembly with the lean vectors and checks that rejected gates preserve the state. see `.build/exact-report.json`.
 
 [model.lean](proofs/lean/model.lean) proves address recovery, gate inverses, phase projection, prefix counting and parity relations. [verify.mjs](tools/verify.mjs) compares the executable model with a dense integer state vector for one through five sites and checks both native builds and webassembly. the suite covers 6,936 transitions, register bounds, capacity and byte-exact reversal. it writes `.build/report.json`.
 

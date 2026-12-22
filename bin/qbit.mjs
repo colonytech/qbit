@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { randomInt } from 'node:crypto';
 import { engine } from './engine.mjs';
+import { exactCommand, exactHelp, verifyExact } from './exact.mjs';
 
 const base = 10n ** 15n, maximum = base * base;
 const ops = ['x','y','z','s','sdg','cz'];
 const inverse = [0,1,2,4,3,5];
-const help = `qbit · exact ghz simulator
+const help = `qbit · quantum bits in 4,096 bytes
+${exactHelp}
   qbit demo
   qbit entangle
   qbit verify
@@ -242,8 +244,9 @@ function verifyTicks(){
           decimal_digits:huge.length};
 }
 try {
-  const [cmd='demo',...args]=process.argv.slice(2);
-  if (cmd==='run') console.log(JSON.stringify(simulate(args),null,2));
+  const [cmd='interfere',...args]=process.argv.slice(2);
+  if (cmd==='interfere'||cmd==='circuit') exactCommand(cmd,args);
+  else if (cmd==='run') console.log(JSON.stringify(simulate(args),null,2));
   else if(cmd==='pair') console.log(JSON.stringify(simulatePair(args),null,2));
   else if(cmd==='entangle' && !args.length){
     const v=entangle();
@@ -256,7 +259,7 @@ try {
   }
   else if (['demo','verify'].includes(cmd) && !args.length) {
     const v=demo();
-    if(cmd==='verify') console.log(JSON.stringify({status:'pass',...v,pair:entangle(),ticks:verifyTicks()}));
+    if(cmd==='verify') console.log(JSON.stringify({status:'pass',...v,pair:entangle(),ticks:verifyTicks(),exact:verifyExact()}));
     else {
       console.log('qbit  /  10^30 sites  ·  '+v.state_bytes+' state bytes');
       console.log('s @ '+v.site+'\n');
