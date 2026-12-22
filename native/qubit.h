@@ -17,4 +17,24 @@ int q_phase(void);
 int q_used(void);
 int q_bytes(void);
 const void *q_ptr(void);
+
+/* pair mode reuses the single register. side 0 selects a, side 1 selects b.
+ * q_used counts all flips across both sides. q_capacity reports the limit.
+ * q_link acts on two sites. q_mesh acts on all pairs in two prefixes.
+ * q_joint returns four times the probability. outcome = 2*a_odd + b_odd. */
+int q_pair_init(uint64_t ah, uint64_t al, uint64_t bh, uint64_t bl,
+                unsigned pa, unsigned pb);
+int q_pair_phase(unsigned side);
+int q_pair_gate(unsigned side, unsigned gate, uint64_t hi, uint64_t lo);
+int q_pair_bit(unsigned side, uint64_t hi, uint64_t lo, unsigned branch);
+int q_pair_cz(unsigned side, uint64_t a, uint64_t b, uint64_t c, uint64_t d);
+int q_link(uint64_t a, uint64_t b, uint64_t c, uint64_t d);
+int q_mesh(uint64_t a, uint64_t b, uint64_t c, uint64_t d);
+int q_joint(uint64_t a, uint64_t b, uint64_t c, uint64_t d, unsigned outcome);
+int q_rank(void);
+int q_capacity(void);
+int q_soft_init(uint64_t ah,uint64_t al,uint64_t bh,uint64_t bl,unsigned pa,unsigned pb);
+/* 0 and 1 drive a and b. 2 drives both and links them. */
+int q_drive(unsigned which, int32_t steps);
+int q_clock(unsigned which);
 #endif

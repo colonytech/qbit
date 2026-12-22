@@ -29,3 +29,7 @@ print(len(seen),'declarations with checked axiom reports')
 with (root/'.build/lean.jsonl').open('w') as output:
     subprocess.run([binary, '-DwarningAsError=true', '--run', str(root/'tools/vectors.lean')],
         cwd=root, env=dict(os.environ, LEAN_PATH=str(dest)), stdout=output, check=True)
+
+with (root/'.build/pair.jsonl').open('w') as output:
+    subprocess.run([binary, '-DwarningAsError=true', '--run', str(root/'tools/pair-vectors.lean')],
+        cwd=root, env=dict(os.environ, LEAN_PATH=str(dest)), stdout=output, check=True)

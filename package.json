@@ -1,7 +1,7 @@
 {
   "name": "@colonytech/qubit",
-  "version": "1.0.0",
-  "description": "exact ghz interference over nested pbit addresses in 4096 bytes of state",
+  "version": "1.1.0",
+  "description": "exact ghz interference and reversible coupling of two registers in 4096 bytes",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {

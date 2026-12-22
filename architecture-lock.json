@@ -14,7 +14,8 @@
       "jolt_spec.lean",
       "cavity_core.lean",
       "intent_header.lean",
-      "model.lean"
+      "model.lean",
+      "link.lean"
     ],
     "required_theorems": [
       "native_needs_lean",
@@ -45,7 +46,19 @@
       "z_pair",
       "phase_rewind",
       "phase_confined",
-      "prefix_rank"
+      "prefix_rank",
+      "mesh_phase",
+      "mesh_inverse",
+      "branch_parity",
+      "mesh_product",
+      "rank_witness",
+      "joint_born",
+      "joint_total",
+      "linked_marginals",
+      "tick_four",
+      "child_four",
+      "clock_projection",
+      "clock_inverse"
     ],
     "allowed_axioms": [
       "propext",
@@ -64,7 +77,20 @@
     "q_phase",
     "q_used",
     "q_bytes",
-    "q_ptr"
+    "q_ptr",
+    "q_pair_init",
+    "q_pair_gate",
+    "q_pair_cz",
+    "q_pair_bit",
+    "q_pair_phase",
+    "q_link",
+    "q_mesh",
+    "q_rank",
+    "q_joint",
+    "q_capacity",
+    "q_soft_init",
+    "q_drive",
+    "q_clock"
   ],
   "forbidden_patterns": [
     "\\bforce(?:Js)?Fallback\\b",
