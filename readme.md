@@ -1,23 +1,23 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/mark.svg">
-  <img alt="qubit" src="assets/mark.svg" width="112">
+  <img alt="qbit" src="assets/mark.svg" width="112">
 </picture>
 
-# qubit
+# qbit
 
 let two registers evolve independently. link one site from each. their measured parities now agree. change the phase on one side and the parities disagree. each side still gives a fair coin.
 
-**qubit** is an exact classical simulator for a family of ghz states. two nested [pbit](https://git.colony.technology/pbit) coordinates select one of up to $10^{30}$ logical sites per register. a single register or a linked pair occupies **4,096 bytes total**. the 6,400-byte bundled webassembly module has zero imports. it uses one fixed 64 kib page of linear memory.
+**qbit** is an exact classical simulator for a family of ghz states. two nested [pbit](https://git.colony.technology/pbit) coordinates select one of up to $10^{30}$ logical sites per register. a single register or a linked pair occupies **4,096 bytes total**. the 6,400-byte bundled webassembly module has zero imports. it uses one fixed 64 kib page of linear memory.
 
 ## run
 
 use node 20 or later. the demo runs directly from a clone.
 
 ```sh
-git clone https://git.colony.technology/qubit.git
-cd qubit
-node bin/qubit.mjs entangle
+git clone https://git.colony.technology/qbit.git
+cd qbit
+node bin/qbit.mjs entangle
 ```
 
 the demo uses $10^{30}$ sites per side. it flips the last site of a and site one of b, then turns the phase of each side in opposite directions. one controlled-z connects the last site of a to site zero of b. each row gives the exact probabilities for repeating the circuit up to that step and measuring all sites in x. the inverse circuit restores every byte.
@@ -33,7 +33,7 @@ the demo uses $10^{30}$ sites per side. it flips the last site of a and site one
 the first and fourth rows have identical x statistics. their ranks differ. use the amplitude matrix below to distinguish entanglement from a coincidence in one measurement basis.
 
 ```sh
-node bin/qubit.mjs pair --sites 3,4 --phase 1,2 a.x@2 b.s@0 a.cz@0,1 link@0,1 mesh@3,3 --y-prefix 0,1 --shot --rewind
+node bin/qbit.mjs pair --sites 3,4 --phase 1,2 a.x@2 b.s@0 a.cz@0,1 link@0,1 mesh@3,3 --y-prefix 0,1 --shot --rewind
 ```
 
 give sizes, initial phases and y prefix lengths in a,b order. prefix a local gate with `a.` or `b.`. `link@i,j` applies one controlled-z across a and b. `mesh@k,l` applies the product of controlled-z gates between the first k sites of a and the first l sites of b. `--shot` samples the two parities jointly.
@@ -41,7 +41,7 @@ give sizes, initial phases and y prefix lengths in a,b order. prefix a local gat
 ## independent time
 
 ```sh
-node bin/qubit.mjs pair a.tick@-5 b.tick@7 tick@1 --rewind
+node bin/qbit.mjs pair a.tick@-5 b.tick@7 tick@1 --rewind
 ```
 
 a child tick applies s at the first site of a or inverse s at the last site of b. the outer tick advances both children and links those two endpoints. the example moves a backward five steps, b forward seven, then the parent forward one. the three clocks read `[-4,8,1]` before reversal.
@@ -50,7 +50,7 @@ the three signed clocks wrap modulo $2^{28}$. a tick accepts a signed decimal co
 
 ## single register
 
-`node bin/qubit.mjs demo` applies successive quarter turns at `999999999999999:999999999999999` and measures all sites in the x basis.
+`node bin/qbit.mjs demo` applies successive quarter turns at `999999999999999:999999999999999` and measures all sites in the x basis.
 
 | quarter turns | even parity | odd parity |
 | ---: | ---: | ---: |
@@ -63,7 +63,7 @@ the three signed clocks wrap modulo $2^{28}$. a tick accepts a signed decimal co
 try a three-site register. flip site zero, then turn its phase. measure y on the first site and x on the other two. compare sites zero and one in a separate z measurement.
 
 ```sh
-node bin/qubit.mjs run --sites 3 x@0 s@0 --y-prefix 1 --pair 0,1 --rewind
+node bin/qbit.mjs run --sites 3 x@0 s@0 --y-prefix 1 --pair 0,1 --rewind
 ```
 
 the parity is always even. the two z results always differ. `--shot` samples each setting independently. `--rewind` runs the inverse gates in reverse order and compares every register byte with the starting state.
@@ -116,8 +116,8 @@ drop the common sign and add $2kb$ to $p$, $2la$ to $q$ and toggle $e$ by $kl$. 
 try these on clean registers. each command measures y at the first site of both sides and x everywhere else.
 
 ```sh
-node bin/qubit.mjs pair mesh@1000000000000000000000000000000,1000000000000000000000000000000 --y-prefix 1,1 --rewind
-node bin/qubit.mjs pair mesh@999999999999999999999999999999,999999999999999999999999999999 --y-prefix 1,1 --rewind
+node bin/qbit.mjs pair mesh@1000000000000000000000000000000,1000000000000000000000000000000 --y-prefix 1,1 --rewind
+node bin/qbit.mjs pair mesh@999999999999999999999999999999,999999999999999999999999999999 --y-prefix 1,1 --rewind
 ```
 
 the complete even mesh represents $10^{60}$ commuting factors. their signs cancel. removing one site from each prefix makes both lengths odd. that mesh entangles the registers. the count describes an equivalent circuit. the kernel evaluates its sign directly.

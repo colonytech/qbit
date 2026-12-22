@@ -2,13 +2,13 @@ import algebra
 import cavity_core
 
 /-!
-# qubit — a complementary pair of branches with quarter-turn phase
+# qbit — a complementary pair of branches with quarter-turn phase
 
 the address map has an unbounded natural-number domain. the two-digit
 implementation takes a finite window of that domain. a local edit needs
 only the branch bit at the addressed site and the relative phase.
 -/
-namespace qubit
+namespace qbit
 open leanonme.cavity_core leanonme.jolt_spec
 
 abbrev phase := Fin 4
@@ -153,4 +153,4 @@ theorem prefix_rank (ys : List Bool) (p : phase) :
 #print axioms z_pair
 #print axioms phase_rewind
 #print axioms phase_confined
-end qubit
+end qbit

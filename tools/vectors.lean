@@ -1,6 +1,6 @@
 import model
 
-open qubit
+open qbit
 
 -- emit the model observables in the same order as the dense matrix calculation.
 def emit (n : Nat) (q : pair) : IO Unit := do

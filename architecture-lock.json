@@ -1,6 +1,6 @@
 {
   "schema": "colony.architecture_lock.v1",
-  "repo": "colonytech/qubit",
+  "repo": "colonytech/qbit",
   "enforce_lowercase": true,
   "enforce_cavity_confinement": true,
   "lean_spec": {

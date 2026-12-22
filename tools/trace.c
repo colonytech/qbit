@@ -1,5 +1,5 @@
 /* Native runner for the cross-target operation stream. */
-#include "../native/qubit.h"
+#include "../native/qbit.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>

@@ -1,5 +1,5 @@
 import link
-open qubit
+open qbit
 
 def emitLinked (c : coupling) (u v : Nat) : IO Unit := do
   let mut row : Array Int := #[schmidt c, c.a.val, c.b.val]

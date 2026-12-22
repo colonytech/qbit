@@ -4,7 +4,7 @@ import model
    of the amplitude matrix are indexed by their branch bits r and s.
    All four amplitudes have magnitude 1/2. Exponents are quarter turns. -/
 set_option maxHeartbeats 4000000
-namespace qubit
+namespace qbit
 
 structure coupling where
   a : phase
@@ -137,4 +137,4 @@ theorem clock_inverse (t n : Int) (h : 0 ≤ t) (h' : t < 268435456) :
 #print axioms joint_born
 #print axioms joint_total
 #print axioms linked_marginals
-end qubit
+end qbit

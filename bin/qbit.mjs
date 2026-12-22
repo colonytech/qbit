@@ -5,13 +5,13 @@ import { engine } from './engine.mjs';
 const base = 10n ** 15n, maximum = base * base;
 const ops = ['x','y','z','s','sdg','cz'];
 const inverse = [0,1,2,4,3,5];
-const help = `qubit · exact ghz simulator
-  qubit demo
-  qubit entangle
-  qubit verify
-  qubit run [--sites n] [--phase 0..3] [gates...] [--y-prefix k]
+const help = `qbit · exact ghz simulator
+  qbit demo
+  qbit entangle
+  qbit verify
+  qbit run [--sites n] [--phase 0..3] [gates...] [--y-prefix k]
             [--pair a,b] [--shot] [--rewind]
-  qubit pair [--sites n,m] [--phase p,q] [gates...] [--y-prefix k,l]
+  qbit pair [--sites n,m] [--phase p,q] [gates...] [--y-prefix k,l]
              [--shot] [--rewind] [--packed]
 
 gates     x@site  y@site  z@site  s@site  sdg@site  cz@site,site
@@ -28,9 +28,9 @@ y-prefix  measure y on sites [0,k) and x on all other sites
 pair      compare two z outcomes in a separate measurement setting
 shot      draw a parity or joint parity and any requested z pair
 rewind    replay the inverse circuit and check restoration
-example   qubit run --sites 3 x@0 s@0 --y-prefix 1 --pair 0,1 --rewind
-          qubit pair --sites 3,4 a.x@2 b.s@0 link@2,0 --y-prefix 1,0 --rewind
-          qubit pair a.tick@-5 b.tick@7 tick@1 --rewind`;
+example   qbit run --sites 3 x@0 s@0 --y-prefix 1 --pair 0,1 --rewind
+          qbit pair --sites 3,4 a.x@2 b.s@0 link@2,0 --y-prefix 1,0 --rewind
+          qbit pair a.tick@-5 b.tick@7 tick@1 --rewind`;
 
 function digits(n) { return [n/base, n%base]; }
 function natural(s, max) {
@@ -247,7 +247,7 @@ try {
   else if(cmd==='pair') console.log(JSON.stringify(simulatePair(args),null,2));
   else if(cmd==='entangle' && !args.length){
     const v=entangle();
-    console.log('qubit  /  2 × 10^30 sites  ·  '+v.state_bytes+' shared state bytes');
+    console.log('qbit  /  2 × 10^30 sites  ·  '+v.state_bytes+' shared state bytes');
     console.log('x parity on a and b  ·  e = even, o = odd\n');
     console.log('step                rank     ee     eo     oe     oo');
     for(const r of v.steps)
@@ -258,7 +258,7 @@ try {
     const v=demo();
     if(cmd==='verify') console.log(JSON.stringify({status:'pass',...v,pair:entangle(),ticks:verifyTicks()}));
     else {
-      console.log('qubit  /  10^30 sites  ·  '+v.state_bytes+' state bytes');
+      console.log('qbit  /  10^30 sites  ·  '+v.state_bytes+' state bytes');
       console.log('s @ '+v.site+'\n');
       console.log('turn    p(even)    p(odd)');
       for(const x of v.s_gate_sweep)
@@ -267,7 +267,7 @@ try {
       console.log('inverse circuit           '+v.rewound_bytes+' bytes restored');
     }
   } else if(['help','--help','-h'].includes(cmd))console.log(help);
-  else throw Error('use qubit help for commands');
+  else throw Error('use qbit help for commands');
 } catch(err) {
-  console.error('qubit: '+err.message); process.exitCode=1;
+  console.error('qbit: '+err.message); process.exitCode=1;
 }
