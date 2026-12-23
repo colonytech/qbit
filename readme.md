@@ -6,15 +6,21 @@
 
 # qbit
 
-**qbit is an infinitely nestable quantum bit on silicon.**
+**qbit is a standalone protocol for arbitrary quantum states in softspace.**
 
-in softspace it takes the same **4,096 bytes** to hold two entangled ghz registers as it does to hold one.
+split a register on its first bit. one branch holds every amplitude whose address starts with zero. the other holds every amplitude whose address starts with one. repeat the split until each address selects a single complex amplitude.
 
-each register has its own clock. you can run one forward and the other backward, then entangle them by linking a single site on each side.
+join the branches and you recover the original state, including every relative phase. the same rule works at any finite depth. for a mixed state, split both indices of its density matrix.
 
-reverse the circuit and you get every byte back.
+[the coordinate proof](proofs/lean/state.lean) shows that split and join are inverses at every depth. apply a gate between them and the nested state follows the same evolution. apply the inverse gate and the original coordinates return.
 
-the c11 core models the quantum state on a classical processor. it runs natively or in zero-import webassembly.
+## on silicon
+
+the c11 reference implementation simulates quantum circuits on a classical processor. it runs natively or in zero-import webassembly. the state takes **4,096 bytes** in each of the three examples below.
+
+`circuit` stores every amplitude. each additional qubit doubles the number of entries. a ghz register has a different economy. two complementary addresses and a relative phase determine the whole state.
+
+`pair` fits two such registers in the same space as one. each has its own clock. run one forward and the other backward. link one site on each side to entangle them. reverse the circuit and you get every byte back.
 
 | command | state in 4,096 bytes | operations |
 | --- | --- | --- |
@@ -200,7 +206,7 @@ the points lie on two unit circles centred at $1$ and $i$. the circles meet at r
 
 at $q=1$ the points coincide. at $q=3$ they lie on opposite sides of the origin. both give even parity half the time. if the first site is clear, change its measurement from x to y. the first case now always gives even parity. the second always gives odd parity.
 
-## memory and scope
+## memory in the reference implementation
 
 single mode holds a 16-byte size, a 16-byte header and 254 addresses of 16 bytes each. the header tracks phase, count and two reversible address folds. a flip at an existing address releases its slot. a new flip at full capacity returns `Q_FULL` and preserves the state.
 
@@ -222,6 +228,7 @@ one webassembly instance owns one fixed 64 kib page of linear memory. the state 
 
 ```sh
 npm test
+lean -DwarningAsError=true proofs/lean/state.lean
 make -B verify
 ```
 
