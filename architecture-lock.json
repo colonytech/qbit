@@ -14,11 +14,18 @@
       "jolt_spec.lean",
       "cavity_core.lean",
       "intent_header.lean",
+      "state.lean",
       "model.lean",
       "link.lean",
       "exact.lean"
     ],
     "required_theorems": [
+      "join_split",
+      "split_join",
+      "evolve",
+      "rewind",
+      "matrix_recovery",
+      "matrix_roundtrip",
       "native_needs_lean",
       "retire_needs_native",
       "preserves_distinction",
