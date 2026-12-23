@@ -69,7 +69,9 @@
       "t_born",
       "root_born",
       "h_born",
-      "hth_born"
+      "hth_born",
+      "layer_is_gate_product",
+      "layer_involution"
     ],
     "allowed_axioms": [
       "propext",

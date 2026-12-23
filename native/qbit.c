@@ -18,11 +18,14 @@ typedef struct { site size; pass_h header; site flips[SLOTS]; } cavity;
  * the high uint32 of the first size digit is below 2^18 in integer
  * mode. a pass h particle starts with two normal-shell coordinates. */
 typedef struct { uint32_t x,y,z,w; } particle;
-static union { cavity flat; particle cells[256]; } slab;
+typedef union { cavity flat; particle cells[256]; } page;
+/* every operation refers to the bound register: the module's own until a caller binds one of its own */
+static page own, *bound=&own;
+#define slab (*bound)
 #define state slab.flat
 #define MASK28 UINT32_C(0xfffffff)
 #define SOFT_SLOTS 125u
-_Static_assert(sizeof(slab)==4096 && sizeof(particle)==16,"256 pass h particles");
+_Static_assert(sizeof(page)==4096 && sizeof(particle)==16,"256 pass h particles");
 static int soft(void) { return state.size.bank>RADIX; }
 
 /* jolt pass h 56-bit payload, mode trit, d12 vessel and 17-bit parity.
@@ -91,6 +94,11 @@ int q_used(void) { return ready() ? (int)count() : Q_INVALID; }
 int q_capacity(void) { return exact_mode() ? 0 : soft() ? (int)SOFT_SLOTS : paired() ? (int)PAIR_SLOTS : (int)SLOTS; }
 int q_bytes(void) { return (int)sizeof(state); }
 const void *q_ptr(void) { return &slab; }
+int q_bind(void *page16) {
+    if ((uintptr_t)page16 & 15u) return Q_INVALID;
+    bound=page16 ? (page *)page16 : &own;
+    return Q_OK;
+}
 
 int q_init(uint64_t hi, uint64_t lo, unsigned phase) {
     if (!size_ok((site){hi,lo}) || phase > 3u) return Q_INVALID;
@@ -212,6 +220,43 @@ static int edit(unsigned side, unsigned gate, site at) {
 }
 int q_gate(unsigned gate, uint64_t bank, uint64_t offset) {
     return paired() ? Q_INVALID : edit(0,gate,(site){bank,offset});
+}
+/* a product of x gates on n distinct sites of a single register, in ascending order: the symmetric difference of two
+ * sorted sets in one merge. a site that stands twice, stands out of order or stands outside is refused, and a layer that
+ * would not fit is refused, before any byte changes. the same layer twice is nothing. */
+int q_layer(const uint64_t *sites, unsigned n) {
+    if (!ready() || paired() || n>SLOTS) return Q_INVALID;
+    const unsigned m=count();
+    unsigned i=0, both=0;
+    for (unsigned j=0; j<n; ++j) {
+        const site s={sites[2u*j],sites[2u*j+1u]};
+        if (!valid(0,s) || (j && !before((site){sites[2u*j-2u],sites[2u*j-1u]},s))) return Q_INVALID;
+        while (i<m && before(state.flips[i],s)) ++i;
+        both += i<m && equal(state.flips[i],s);
+    }
+    if (m+n-2u*both>SLOTS) return Q_FULL;
+    site next[SLOTS];
+    uint32_t fb=0, fo=0;
+    unsigned k=0;
+    i=0;
+    for (unsigned j=0; i<m || j<n; ) {
+        const site s=j<n ? (site){sites[2u*j],sites[2u*j+1u]} : (site){UINT64_MAX,UINT64_MAX};
+        if (i<m && before(state.flips[i],s)) { next[k++]=state.flips[i++]; continue; }
+        fb^=fold(s.bank); fo^=fold(s.offset); ++j;
+        if (i<m && equal(state.flips[i],s)) ++i;
+        else next[k++]=s;
+    }
+    for (i=0; i<k; ++i) state.flips[i]=next[i];
+    for (; i<m; ++i) state.flips[i]=(site){0,0};
+    state.header.count=ONE|k; state.header.bank_xor^=fb; state.header.offset_xor^=fo;
+    return Q_OK;
+}
+/* the flipped sites, in order */
+int q_sites(uint64_t *out) {
+    if (!ready() || paired()) return Q_INVALID;
+    const unsigned n=count();
+    for (unsigned i=0; i<n; ++i) { out[2u*i]=state.flips[i].bank; out[2u*i+1u]=state.flips[i].offset; }
+    return (int)n;
 }
 int q_pair_gate(unsigned side, unsigned gate, uint64_t hi, uint64_t lo) {
     return paired() ? edit(side,gate,(site){hi,lo}) : Q_INVALID;

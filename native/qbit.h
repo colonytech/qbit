@@ -17,6 +17,12 @@ int q_phase(void);
 int q_used(void);
 int q_bytes(void);
 const void *q_ptr(void);
+/* one kernel for every register of a slab: later operations refer to the 4,096 bytes named here, on a 16-byte boundary.
+ * null names the module's own register, which stands until a caller binds another. */
+int q_bind(void *page);
+/* n distinct sites in ascending order, two digits each: one x gate on each, in one merge. */
+int q_layer(const uint64_t *sites, unsigned n);
+int q_sites(uint64_t *out);
 
 /* pair mode reuses the single register. side 0 selects a, side 1 selects b.
  * q_used counts all flips across both sides. q_capacity reports the limit.

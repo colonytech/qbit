@@ -214,6 +214,8 @@ at $10^{30}$ sites per side, arbitrary masks of weight 350 give $\binom{2\cdot10
 
 the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `circuit` when gates create additional branches.
 
+`q_bind(page)` points the kernel at any 4,096 bytes on a 16-byte boundary, so one instance serves every register of a slab; `q_bind(0)` returns to its own. `q_layer(sites, n)` applies an x gate to each of `n` distinct sites in ascending order as one merge, refuses a repeated site or a register that would not fit before any byte changes, and undoes itself when it is applied again. `q_sites(out)` returns the flipped sites in order. `make check` runs 20,000 random layers over eight bound registers against the same gates one at a time, byte for byte; `make verify` runs 200,000. `layer_is_gate_product` and `layer_involution` in `model.lean` state both facts.
+
 one webassembly instance owns one fixed 64 kib page of linear memory. the state occupies 4,096 bytes of that page. the node runtime, input circuit and optional 4,096-byte comparison snapshot use host memory. the inverse uses the supplied circuit. the kernel stores no history.
 
 ## reproduce

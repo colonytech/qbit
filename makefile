@@ -3,6 +3,7 @@ WASM_CC ?= $(shell if test -x /opt/homebrew/opt/llvm/bin/clang; then echo /opt/h
 CFLAGS := -std=c11 -Wall -Wextra -Werror -ffp-contract=off
 WFLAGS := --target=wasm32 -msimd128 -mbulk-memory -nostdlib -fno-builtin -fvisibility=hidden
 EXPORTS := q_init q_gate q_cz q_phase q_used q_same q_bit q_bytes q_ptr q_even
+EXPORTS += q_bind q_layer q_sites
 EXPORTS += q_pair_init q_pair_gate q_pair_cz q_pair_bit q_pair_phase q_link q_mesh q_rank q_joint q_capacity q_soft_init q_drive q_clock
 EXPORTS += q_exact_init q_exact_gate q_exact_n q_exact_k q_exact_coeff q_exact_prob
 INPUT := native/qbit.c native/qbit.h native/exact.inc
@@ -34,6 +35,7 @@ check: native wasm
 	node tools/check-pair.mjs
 	node tools/check-pair.mjs --soft
 	node tools/check-exact.mjs
+	node tools/check-bound.mjs
 verify: lean native wasm
 	node tools/verify.mjs --lean
 	node tools/check-pair.mjs --lean
@@ -41,6 +43,7 @@ verify: lean native wasm
 	node tools/check-exact.mjs --lean
 	node tools/limits.mjs
 	node tools/limits.mjs --soft
+	node tools/check-bound.mjs 200000
 	node bin/qbit.mjs demo
 	node bin/qbit.mjs entangle
 	node bin/qbit.mjs interfere

@@ -153,4 +153,33 @@ theorem prefix_rank (ys : List Bool) (p : phase) :
 #print axioms z_pair
 #print axioms phase_rewind
 #print axioms phase_confined
+
+/-- the flipped sites of a register as a membership: a site stands in it or it does not -/
+def flips := Nat → Bool
+/-- one x gate toggles one site -/
+def x_gate (i : Nat) (s : flips) : flips := fun j => if j = i then !(s j) else s j
+/-- a layer toggles every site it names, in one merge -/
+def x_layer (l : List Nat) (s : flips) : flips := fun j => if j ∈ l then !(s j) else s j
+
+/-- a layer on distinct sites is the product of its gates -/
+theorem layer_is_gate_product (l : List Nat) (h : l.Nodup) (s : flips) :
+    x_layer l s = l.foldr x_gate s := by
+  induction l with
+  | nil => funext j; simp [x_layer]
+  | cons a l ih =>
+    have hn := List.nodup_cons.mp h
+    rw [List.foldr_cons, ← ih hn.2]
+    funext j
+    by_cases e : j = a
+    · subst e; simp [x_layer, x_gate, hn.1]
+    · by_cases m : j ∈ l <;> simp [x_layer, x_gate, e, m]
+
+/-- the same layer twice is nothing -/
+theorem layer_involution (l : List Nat) (s : flips) : x_layer l (x_layer l s) = s := by
+  funext j
+  by_cases m : j ∈ l <;> simp [x_layer, m]
+
+#print axioms layer_is_gate_product
+#print axioms layer_involution
+
 end qbit
