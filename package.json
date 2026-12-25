@@ -28,7 +28,8 @@
     "intent.json",
     "readme.md",
     "license",
-    "docs"
+    "docs",
+    "agents.md"
   ],
   "scripts": {
     "start": "node bin/qbit.mjs nested",

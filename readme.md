@@ -55,7 +55,7 @@ use node 20 or later. the [canonical repository](https://git.colony.technology/q
 ```sh
 git clone https://git.colony.technology/qbit.git
 cd qbit
-node bin/qbit.mjs
+node bin/qbit.mjs interfere
 ```
 
 ## phase into probability
