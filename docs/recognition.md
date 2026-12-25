@@ -5,7 +5,7 @@
 - [theorem 1](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Distinguish.lean) : marginal equality, deterministic readout and repeated carrier selection
 - [the inverse](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Reversal.lean) : two-sided gate reversal restoring the quantum preparation for subsequent wire choices
 - [the nested proof](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/QbitRead.lean) : nested split and join proof carrying phase-sign readout through softerspace coordinates
-- https://zenodo.org/records/25614284 : revertere harmonia laws of reversible composition
+- https://zenodo.org/records/25631083 : revertere harmonia v1.2.0 (theorems r0-r13: reversible composition, fixed-boundary erasure equivalence and dynamic-load separation)
 - https://datatracker.ietf.org/doc/html/draft-lmtlssss-glean : glean reversible law language compiling forward and inverse gate plans to c
 - https://git.colony.technology/pbit/src/branch/main/src/pbit_window.h : pbit reversible window bank reusing one fixed slab across arbitrary instruction lengths
 - https://zenodo.org/records/25540219 : hyper-organization via bijective abilitesophi global classical parity under uniform proper marginals
