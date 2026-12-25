@@ -1,6 +1,6 @@
 # one law for classical and quantum computation
 
-- https://git.colony.technology/qbit : we unify reversible classical and quantum computation under one law of composition and return over nested softerspace coordinates behind one fixed boundary (🜘lmtlssss🜐, colony.technology)
+- https://git.colony.technology/qbit : unifies reversible classical and quantum computation under one law of composition and return over nested softerspace coordinates behind one fixed boundary (🜘lmtlssss🜐, colony.technology)
 - https://zenodo.org/records/25603513 : ternary braiding of ordered dimensions, deterministic chosen-wire phase-sign recovery across indistinguishable computational-basis distributions and identical proper-subsystem reduced density matrices, intact register return
 - [theorem 1](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Distinguish.lean) : marginal equality, deterministic readout and repeated carrier selection
 - [the inverse](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Reversal.lean) : two-sided gate reversal restoring the quantum preparation for subsequent wire choices

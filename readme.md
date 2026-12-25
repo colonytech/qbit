@@ -5,7 +5,7 @@
 </picture>
 
 # one law for arbitrary quantum states and reversible computation
-- https://git.colony.technology/qbit : we represent arbitrary quantum states on classical silicon and run reversible quantum programs in c at any finite nesting depth through one fixed boundary (🜘lmtlssss🜐, colony.technology)
+- https://git.colony.technology/qbit : represents arbitrary quantum states on classical silicon and runs reversible quantum programs in c at any finite nesting depth through one fixed boundary (🜘lmtlssss🜐, colony.technology)
 - [ternary braiding of ordered dimensions](https://research.aquariuslab.org/) : deterministic chosen-wire phase-sign recovery across indistinguishable computational-basis distributions and identical proper-subsystem reduced density matrices, intact register return
 - [distinguish proof](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Distinguish.lean) : marginal equality, deterministic readout and repeated carrier selection
 - [reversal proof](https://github.com/lmtlssss/math/blob/main/mathematics/discrete-mathematics/ternary-braiding-of-ordered-dimensions/lean/Reversal.lean) : two-sided gate reversal restoring the quantum preparation for subsequent wire choices
