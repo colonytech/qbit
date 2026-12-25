@@ -7,9 +7,14 @@ EXPORTS += q_bind q_layer q_sites
 EXPORTS += q_pair_init q_pair_gate q_pair_cz q_pair_bit q_pair_phase q_link q_mesh q_rank q_joint q_capacity q_soft_init q_drive q_clock
 EXPORTS += q_exact_init q_exact_gate q_exact_n q_exact_k q_exact_coeff q_exact_prob
 INPUT := native/qbit.c native/qbit.h native/exact.inc
-.PHONY: all native wasm lean check verify clean
+.PHONY: all native wasm nested nested-check lean check verify clean
 all: native wasm
-native: .build/o0 .build/o3 .build/exact-o0 .build/exact-o3
+native: .build/o0 .build/o3 .build/exact-o0 .build/exact-o3 nested
+nested:
+	$(MAKE) -C nested qrun
+nested-check: nested
+	$(MAKE) -C nested check
+	node bin/qbit.mjs nested --probe 0,1000000000000 --sites 1000000000001 h@0 t@0 h@0 cx@0,1000000000000
 wasm: wasm/qbit.wasm
 
 .build/o0: $(INPUT) tools/trace.c
@@ -30,13 +35,13 @@ wasm/qbit.wasm: $(INPUT) makefile
 	mv $@.tmp $@
 lean:
 	python3 tools/prove.py
-check: native wasm
+check: native wasm nested-check
 	node tools/verify.mjs
 	node tools/check-pair.mjs
 	node tools/check-pair.mjs --soft
 	node tools/check-exact.mjs
 	node tools/check-bound.mjs
-verify: lean native wasm
+verify: lean native wasm recognize
 	node tools/verify.mjs --lean
 	node tools/check-pair.mjs --lean
 	node tools/check-pair.mjs --lean --soft
@@ -48,4 +53,11 @@ verify: lean native wasm
 	node bin/qbit.mjs entangle
 	node bin/qbit.mjs interfere
 clean:
+	$(MAKE) -C nested clean
 	rm -rf .build
+
+.PHONY: recognize
+recognize: nested-check
+	cmp proofs/lean/state.lean nested/proofs/qbit/state.lean
+	$(MAKE) -C nested proof
+	python3 tools/recognize.py

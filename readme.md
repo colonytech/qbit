@@ -6,29 +6,49 @@
 
 # qbit
 
-**qbit is a standalone protocol for arbitrary quantum states in softspace.**
+**we represent arbitrary quantum states on classical silicon. we run reversible quantum programs in c at any finite nesting depth through one fixed boundary.**
 
-split a register on its first bit. one branch holds every amplitude whose address starts with zero. the other holds every amplitude whose address starts with one. repeat the split until each address selects a single complex amplitude.
+we unify reversible classical and quantum computation under one law of composition and return. if we change the way we hold a state, can we still read every amplitude, apply the same operation and recover the entire state on the way back?
 
-join the branches and you recover the original state, including every relative phase. the same rule works at any finite depth. for a mixed state, split both indices of its density matrix.
+we can. split the addresses at the first bit. split each branch again. every coefficient has its place, every relative phase survives and joining the branches gives the original state. for a density matrix we split both indices. a reversible classical circuit permutes the addresses. a quantum circuit acts on their complex amplitudes. we use the same rule of composition and return for both.
 
-[the coordinate proof](proofs/lean/state.lean) shows that split and join are inverses at every depth. apply a gate between them and the nested state follows the same evolution. apply the inverse gate and the original coordinates return.
+[the program theorem](nested/proofs/Universal.lean) proves this for **every state, every finite depth and every finite sequence of operations with two-sided inverses**. it gives the same answer at every address. the program followed by its inverse returns the input. the reverse order does too. [split and join](proofs/lean/state.lean) are the foundation.
 
-## on silicon
+## what we can read
 
-the c11 reference implementation simulates quantum circuits on a classical processor. it runs natively or in zero-import webassembly. the state takes **4,096 bytes** in each of the three examples below.
+we prepare two states with opposite relative phase. the complete classical records of the computational basis have the same distribution. give an observer any proper subset of the wires and even the reduced density matrices agree.
 
-`circuit` stores every amplitude. each additional qubit doubles the number of entries. a ghz register has a different economy. two complementary addresses and a relative phase determine the whole state.
+choose **any one wire**. we act on the whole register, read the sign on that wire with certainty and undo the operation. the preparation returns intact. choose another wire and read it again.
 
-`pair` fits two such registers in the same space as one. each has its own clock. run one forward and the other backward. link one site on each side to entangle them. reverse the circuit and you get every byte back.
+we prove this in [ternary braiding of ordered dimensions, theorem 1](https://zenodo.org/records/25603513). [the two preparations, the readout and the inverse](docs/recognition.md) give the construction. the result holds for either preparation at every register length from two onward.
 
-| command | state in 4,096 bytes | operations |
+## run the general construction
+
+```sh
+git clone https://git.colony.technology/qbit.git
+cd qbit
+make recognize
+```
+
+use a 64-bit c11 compiler, gmp, python 3, make, node 20 or later and lean 4.35.0. `make nested` builds the [native c runner](nested/README.md) directly from the supplied c with python 3, make and gmp.
+
+[glean](https://github.com/colonytech/glean) compiles the gate plan and its inverse. [pbit](https://github.com/colonytech/pbit) carries the instructions in reversible windows. we nest qbits in softerspace, keep equal branches once and read any address through the root. h, t and controlled x form a universal gate set. we evaluate the compiled gate sequence exactly.
+
+the qbit boundary stays at **4,096 bytes** as depth changes. the same 237,600-byte pbit slab serves each window. the inner graph and exact coefficients grow with the structure of the state. [measure them separately](nested/README.md#account-for-the-work).
+
+in [one run](nested/receipts/arm64.txt) we put all 65,536 sites into superposition, turned the phase at one end and coupled it to the other. we checked the selected amplitude, checked the norm over all $2^{65536}$ addresses and reversed all 65,538 gates. choose your own depth with `./nested/depth 257 8192`.
+
+## reference layouts
+
+the bundled zero-import webassembly module and its native c11 counterpart offer three additional layouts. each occupies 4,096 bytes. their capacities describe the encoding in that row. the nested runner above accepts programs independently of these layouts.
+
+| command | representation | operations |
 | --- | --- | --- |
 | `circuit` | every complex amplitude of 1 to 7 qubits | hadamard, t, controlled-x, toffoli and their inverses |
 | `run` | a ghz register with up to $10^{30}$ sites | local gates, controlled-z and parity measurements |
 | `pair` | two such registers in one softerspace cavity | independent clocks, cross-register gates and joint measurements |
 
-## run
+## run the bundled module
 
 use node 20 or later. the [canonical repository](https://git.colony.technology/qbit) includes the executable module.
 
@@ -218,7 +238,7 @@ the native codec follows the jolt pass h fabric at revision `2476d6eaa1e83de2075
 
 at $10^{30}$ sites per side, arbitrary masks of weight 350 give $\binom{2\cdot10^{30}}{350}$ distinct possibilities. these need 32,772 bits, four more than the whole register. 320 is the packed implementation limit. 349 is an upper bound for arbitrary simultaneous flips under this budget.
 
-the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `circuit` when gates create additional branches.
+the $10^{30}$ count measures addressable sites in a structured ghz state. the two branches and their shared phase determine which states fit. use `nested` for general branching and interference. `circuit` supplies a small dense cross-check.
 
 `q_bind(page)` points the kernel at any 4,096 bytes on a 16-byte boundary, so one instance serves every register of a slab; `q_bind(0)` returns to its own. `q_layer(sites, n)` applies an x gate to each of `n` distinct sites in ascending order as one merge, refuses a repeated site or a register that would not fit before any byte changes, and undoes itself when it is applied again. `q_sites(out)` returns the flipped sites in order. `make check` runs 20,000 random layers over eight bound registers against the same gates one at a time, byte for byte; `make verify` runs 200,000. `layer_is_gate_product` and `layer_involution` in `model.lean` state both facts.
 
@@ -232,7 +252,7 @@ lean -DwarningAsError=true proofs/lean/state.lean
 make -B verify
 ```
 
-`npm test` runs the bundled module. the full build needs make, python 3, lean 4.35.0, a c11 compiler and clang with wasm-ld. set `WASM_CC` to select a clang installation.
+`npm test` runs the bundled module. the full build needs make, gmp, python 3, lean 4.35.0, a c11 compiler and clang with wasm-ld. set `WASM_CC` to select a clang installation.
 
 [exact.lean](proofs/lean/exact.lean) proves gate identities, factor reduction and probability relations. [check-exact.mjs](tools/check-exact.mjs) checks all seven widths against an independent calculation. it compares both native builds and webassembly with the lean vectors and checks that rejected gates preserve the state. see `.build/exact-report.json`.
 

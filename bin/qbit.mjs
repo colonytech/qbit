@@ -1,12 +1,41 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { randomInt } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { engine } from './engine.mjs';
 import { exactCommand, exactHelp, verifyExact } from './exact.mjs';
 
 const base = 10n ** 15n, maximum = base * base;
 const ops = ['x','y','z','s','sdg','cz'];
 const inverse = [0,1,2,4,3,5];
-const help = `qbit · quantum bits in 4,096 bytes
+const nestedHelp = `qbit nested [--all | --probe list] (--sites n | bits) [gates...]
+  qbit nested --all 00 h@0 t@0 h@0 cx@0,1
+  qbit nested --probe 0,999999999999 --sites 1000000000000 h@0 cx@0,999999999999
+
+native    install gmp and run make nested once. every run checks the inverse.
+gates     x y z s sdg h t tdg cx cz swap ccx. controls precede targets.
+sites     site 0 is the rightmost bit. --sites n starts n sites at zero.
+storage   a 4,096-byte boundary links a graph whose size depends on the circuit.
+output    counts by default. --all lists occupied addresses. --probe reads one
+          address by the sites set to one, or zero for the all-zero address.
+          both return [a,b,c,d,s,t] with w = exp(iπ/4) and k = power.
+          amplitude (a+bw+cw²+dw³)/√2^k. probability (s+t√2)/2^k.
+          use circuit --shot to sample one outcome.`;
+
+function nested(args) {
+  const runner=fileURLToPath(new URL('../nested/qrun',import.meta.url));
+  if (!args.length || (args.length===1 && ['help','-h','--help'].includes(args[0])))
+    return console.log(nestedHelp);
+  const child=spawnSync(runner,args,{shell:false,stdio:'inherit'});
+  if (child.error?.code==='ENOENT')
+    throw Error('build the native runner with make nested in the qbit directory. install gmp first.');
+  if (child.error) throw child.error;
+  if (child.signal) throw Error('nested stopped with '+child.signal);
+  process.exitCode=child.status;
+}
+
+const help = `${nestedHelp}
+
 ${exactHelp}
   qbit demo
   qbit entangle
@@ -244,8 +273,10 @@ function verifyTicks(){
           decimal_digits:huge.length};
 }
 try {
-  const [cmd='interfere',...args]=process.argv.slice(2);
-  if (cmd==='interfere'||cmd==='circuit') exactCommand(cmd,args);
+  const [cmd='nested',...args]=process.argv.slice(2);
+  if (cmd==='nested') nested(args);
+  else if (['--sites','--probe','--all'].includes(cmd)||/^[01]+$/.test(cmd)) nested([cmd,...args]);
+  else if (cmd==='interfere'||cmd==='circuit') exactCommand(cmd,args);
   else if (cmd==='run') console.log(JSON.stringify(simulate(args),null,2));
   else if(cmd==='pair') console.log(JSON.stringify(simulatePair(args),null,2));
   else if(cmd==='entangle' && !args.length){

@@ -1,0 +1,7 @@
+/qrun
+/depth
+*.o
+*.new
+__pycache__
+/.build/
+/distinguish

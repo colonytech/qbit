@@ -5,6 +5,8 @@ export const exactHelp = `  qbit interfere
   qbit circuit [--sites 1..7] [--basis bits] [gates...] [--shot] [--rewind]
 
 circuit   x y z s sdg h t tdg cx cz swap ccx
+          --shot samples one outcome. --rewind checks all 4,096 bytes.
+nested    for wider registers and larger coefficients, see qbit nested --help.
 sites     site 0 is the rightmost bit. controls precede targets.
 example   qbit circuit --sites 2 h@0 t@0 h@0 cx@0,1 --rewind
 output    each occupied basis state gives amplitude [a,b,c,d] in powers
@@ -13,7 +15,15 @@ output    each occupied basis state gives amplitude [a,b,c,d] in powers
 const names = ['x','y','z','s','sdg','h','t','tdg','cx','cz','swap','ccx'];
 const inverse = [0,1,2,4,3,5,7,6,8,9,10];
 
+function nestedHint(start) {
+  return 'use qbit nested '+start+' followed by the same gates. nested rewinds automatically. '+
+    'use --probe zero before the register to read its all-zero amplitude. --shot samples in circuit only.';
+}
+
 function compile(token,n) {
+  const wide=/^([a-z]+)@(\d+(?:,\d+){0,2})$/.exec(token);
+  if (wide && names.includes(wide[1]) && wide[2].split(',').some(i=>Number(i)>=7))
+    throw Error('circuit uses sites 0..6. '+nestedHint('--sites n'));
   const m = /^([a-z]+)@([0-6](?:,[0-6]){0,2})$/.exec(token);
   if (!m) throw Error('expected a gate such as h@0 or cx@0,1');
   const id = names.indexOf(m[1]), sites = m[2].split(',').map(Number);
@@ -61,10 +71,14 @@ function run(args) {
   for (let i=0;i<args.length;i++) {
     switch (args[i]) {
       case '--sites':
+        if (/^[0-9]+$/.test(args[i+1]) && Number(args[i+1])>7)
+          throw Error('circuit accepts 1..7 sites. '+nestedHint('--sites '+args[i+1]));
         if (sites!==undefined || !/^[1-7]$/.test(args[++i])) throw Error('use --sites once with 1..7');
         sites=Number(args[i]);
         break;
       case '--basis':
+        if (/^[01]{8,}$/.test(args[i+1]))
+          throw Error('circuit accepts 1..7 bits. '+nestedHint(args[i+1]));
         if (basis!==undefined || !/^[01]{1,7}$/.test(args[++i])) throw Error('use --basis once with 1..7 bits');
         basis=args[i];
         break;
@@ -85,7 +99,7 @@ function run(args) {
   function step(i,back) {
     const [id,a,b=0]=program[i];
     const rc=q.q_exact_gate(back ? inverse[id] : id,a,b);
-    if (rc===-2) throw Error('step '+(i+1)+' exceeds the exact coefficient budget');
+    if (rc===-2) throw Error('step '+(i+1)+' exceeds the exact coefficient budget. '+nestedHint(basis));
     if (rc!==0) throw Error('gate rejected at step '+(i+1));
   }
   for (let i=0;i<program.length;i++) step(i,false);

@@ -1,7 +1,7 @@
 {
   "name": "@colonytech/qbit",
   "version": "1.2.0",
-  "description": "standalone protocol for arbitrary quantum states in softspace · reversible gates, interference and entanglement on silicon",
+  "description": "We represent arbitrary quantum states on classical silicon. We run reversible quantum programs in C at any finite depth through one 4,096-byte boundary.",
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
@@ -10,6 +10,14 @@
   "files": [
     "bin",
     "native",
+    "nested",
+    "!nested/qrun",
+    "!nested/depth",
+    "!nested/distinguish",
+    "!nested/generated/*.new",
+    "!nested/__pycache__/**",
+    "!nested/*.o",
+    "!nested/.build/**",
     "wasm/qbit.wasm",
     "assets",
     "architecture-lock.json",
@@ -23,7 +31,9 @@
     "docs"
   ],
   "scripts": {
-    "start": "node bin/qbit.mjs interfere",
+    "start": "node bin/qbit.mjs nested",
+    "build:nested": "make nested",
+    "test:nested": "make nested-check",
     "test": "node bin/qbit.mjs verify",
     "verify": "make verify"
   },
