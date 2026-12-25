@@ -128,7 +128,7 @@
   "nested": {
     "entry": "nested/qrun",
     "theorem": "Universal.nested_program",
-    "proof": "nested/proofs/Universal.lean",
+    "proof": "nested/proofs/universal.lean",
     "law": "nested/circuit.lean",
     "seal": "nested/generated/seal.json",
     "verify": "make recognize",

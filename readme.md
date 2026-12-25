@@ -12,7 +12,7 @@ we unify reversible classical and quantum computation under one law of compositi
 
 we can. split the addresses at the first bit. split each branch again. every coefficient has its place, every relative phase survives and joining the branches gives the original state. for a density matrix we split both indices. a reversible classical circuit permutes the addresses. a quantum circuit acts on their complex amplitudes. we use the same rule of composition and return for both.
 
-[the program theorem](nested/proofs/Universal.lean) proves this for **every state, every finite depth and every finite sequence of operations with two-sided inverses**. it gives the same answer at every address. the program followed by its inverse returns the input. the reverse order does too. [split and join](proofs/lean/state.lean) are the foundation.
+[the program theorem](nested/proofs/universal.lean) proves this for **every state, every finite depth and every finite sequence of operations with two-sided inverses**. it gives the same answer at every address. the program followed by its inverse returns the input. the reverse order does too. [split and join](proofs/lean/state.lean) are the foundation.
 
 ## what we can read
 
@@ -30,11 +30,11 @@ cd qbit
 make recognize
 ```
 
-use a 64-bit c11 compiler, gmp, python 3, make, node 20 or later and lean 4.35.0. `make nested` builds the [native c runner](nested/README.md) directly from the supplied c with python 3, make and gmp.
+use a 64-bit c11 compiler, gmp, python 3, make, node 20 or later and lean 4.35.0. `make nested` builds the [native c runner](nested/readme.md) directly from the supplied c with python 3, make and gmp.
 
-[glean](https://github.com/colonytech/glean) compiles the gate plan and its inverse. [pbit](https://github.com/colonytech/pbit) carries the instructions in reversible windows. we nest qbits in softerspace, keep equal branches once and read any address through the root. h, t and controlled x form a universal gate set. we evaluate the compiled gate sequence exactly.
+[glean](https://git.colony.technology/glean) compiles the gate plan and its inverse. [pbit](https://git.colony.technology/pbit) carries the instructions in reversible windows. we nest qbits in softerspace, keep equal branches once and read any address through the root. h, t and controlled x form a universal gate set. we evaluate the compiled gate sequence exactly.
 
-the qbit boundary stays at **4,096 bytes** as depth changes. the same 237,600-byte pbit slab serves each window. the inner graph and exact coefficients grow with the structure of the state. [measure them separately](nested/README.md#account-for-the-work).
+the qbit boundary stays at **4,096 bytes** as depth changes. the same 237,600-byte pbit slab serves each window. the inner graph and exact coefficients grow with the structure of the state. [measure them separately](nested/readme.md#account-for-the-work).
 
 in [one run](nested/receipts/arm64.txt) we put all 65,536 sites into superposition, turned the phase at one end and coupled it to the other. we checked the selected amplitude, checked the norm over all $2^{65536}$ addresses and reversed all 65,538 gates. choose your own depth with `./nested/depth 257 8192`.
 
