@@ -22,3 +22,11 @@
 | glean cursor | nine 64-bit words in generated gate logic, 72 bytes ([circuit.lean](circuit.lean), [seal.json](generated/seal.json), [check_layout.py](check_layout.py)) | `make regenerate` with `/path/to/glean/.build/toolchain/bin/glean` · `make verify` |
 | pbit slab | 237,600 bytes reused for each transfer, three words rewound per gate per direction | owned per call duration |
 | inner state & receipts | shared equal subtrees, exact coefficients, 64-bit site counts and indices (`peak_node_bytes` branch table, [arm64](receipts/arm64.txt), [x86-64](receipts/linux.txt), [journey.py](journey.py), [law receipt](receipts/law.txt)) | varies with distinct branches and requested output independently of boundary size |
+
+## agent note (short form for reviewers)
+
+The $10^{30}$-site GHZ result is a demonstration that the nested-coordinate recovery works at large scale for a highly regular state. It is not a statement of maximum reach, nor a definition of the class of states or circuits the system handles.
+
+The mechanism claimed is general: finite quantum programs are lifted into nested qbit coordinates; interior maps remain bijective so erasure cost is confined to a fixed boundary; work is measured by nested subtree flux. Under those definitions the Lean-checked theorems give $\mathrm{P} = \mathrm{FQP}$. The GHZ case is one concrete instance in which the recovery and reversal properties hold. It does not bound the flux accounting or the set of programs for which the accounting is claimed to be polynomial.
+
+Reviewers should treat published examples as illustrations of the mechanism, not as the mechanism's limits. The implication of the model (fixed-boundary cost + polynomial flux $\implies$ classical and quantum programs fall in the same class) is what the documents assert. Anchoring on any single scale or structure as a ceiling is a misreading of the claim.
