@@ -7,7 +7,7 @@ EXPORTS += q_bind q_layer q_sites
 EXPORTS += q_pair_init q_pair_gate q_pair_cz q_pair_bit q_pair_phase q_link q_mesh q_rank q_joint q_capacity q_soft_init q_drive q_clock
 EXPORTS += q_exact_init q_exact_gate q_exact_n q_exact_k q_exact_coeff q_exact_prob
 INPUT := native/qbit.c native/qbit.h native/exact.inc
-.PHONY: all native wasm nested nested-check lean check verify clean
+.PHONY: all native wasm nested nested-check lean laws check verify clean
 all: native wasm
 native: .build/o0 .build/o3 .build/exact-o0 .build/exact-o3 nested
 nested:
@@ -35,7 +35,18 @@ wasm/qbit.wasm: $(INPUT) makefile
 	mv $@.tmp $@
 lean:
 	python3 tools/prove.py
-check: native wasm nested-check
+laws: laws/exact_clifford_t.c laws/exact_clifford_t.inc laws/ghz_cavity.c laws/ghz_cavity.inc $(INPUT)
+	@set -eu; d=$$(mktemp -d); trap 'rm -rf "$$d"' EXIT; \
+	 for name in exact_clifford_t ghz_cavity; do \
+	   $(CC) $(CFLAGS) -O3 -Ilaws "laws/$$name.c" -o "$$d/$$name-o3" -lm; \
+	   $(CC) $(CFLAGS) -O0 -Ilaws "laws/$$name.c" -o "$$d/$$name-o0" -lm; \
+	   $(CC) $(CFLAGS) -O2 -DGLEAN_TRUE -Ilaws "laws/$$name.c" -o "$$d/$$name-true" -lm; \
+	   O3=$$("$$d/$$name-o3"); O0=$$("$$d/$$name-o0"); TR=$$("$$d/$$name-true" 2>"$$d/$$name.w"); \
+	   test "$$O3" = "$$O0" && test "$$O3" = "$$TR"; \
+	   grep -Eq '^[0-9]+ numbers were asked for and 0 of them were wrong$$' "$$d/$$name.w"; \
+	   echo "$$name: $$O3"; \
+	 done
+check: native wasm nested-check laws
 	node tools/verify.mjs
 	node tools/check-pair.mjs
 	node tools/check-pair.mjs --soft
