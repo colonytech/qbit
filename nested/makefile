@@ -29,8 +29,8 @@ verify: check proof
 proof:
 	sh verify.sh
 regenerate:
-	"$(GLEAN)" --law circuit.lean > generated/circuit.inc.new
-	"$(GLEAN)" --seal circuit.lean > generated/seal.json.new
+	"$(GLEAN)" --law circuit.glean > generated/circuit.inc.new
+	"$(GLEAN)" --seal circuit.glean > generated/seal.json.new
 	python3 check_layout.py generated/seal.json.new
 	mv generated/circuit.inc.new generated/circuit.inc
 	mv generated/seal.json.new generated/seal.json

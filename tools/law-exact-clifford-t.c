@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 
+/* the core held to the law. exact_clifford_t.inc is what glean prints for laws/exact_clifford_t.glean (make laws): each law
+   out and its way back. fifteen gates go through the laws and through the core, and the two agree on every coefficient,
+   every power of the root of two and every probability. no register is written here by hand. */
 #include "exact_clifford_t.inc"
 #include "../native/qbit.c"
 
@@ -38,12 +41,8 @@ static void apply_glean_gate(exact_ring *w, unsigned n, unsigned *k_ptr, unsigne
     if (op == Q_H) {
         unsigned next_k = *k_ptr + 1u;
         unsigned cut = compute_cut(w, n, u, next_k);
-        memset(w->out, 0, sizeof(w->out));
         for (unsigned i = 0; i < size; i++) {
-            if (!(i & u)) ring_hadamard_pair(w, (int64_t)i, (int64_t)(i | u), (int64_t)cut);
-        }
-        for (unsigned i = 0; i < size; i++) {
-            for (int p = 0; p < 4; p++) w->amp[i][p] = w->out[i][p];
+            if (!(i & u)) ring_hadamard(w, (int64_t)i, (int64_t)(i | u), (int64_t)cut);
         }
         *k_ptr = next_k - cut;
         return;
@@ -80,7 +79,7 @@ int main(void) {
     if (q_exact_init(n, 0u) != Q_OK) return 1;
     exact_ring w;
     memset(&w, 0, sizeof(w));
-    w.amp[0][0] = 1;
+    ring_one(&w, 0);
     unsigned k = 0u;
 
     uint64_t digest = 1469598103934665603ULL;

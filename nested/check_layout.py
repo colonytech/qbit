@@ -8,7 +8,7 @@ seal = Path(sys.argv[1] if len(sys.argv)>1 else 'generated/seal.json')
 inc = seal.with_name('circuit.inc' + ('.new' if seal.suffix=='.new' else ''))
 s = json.loads(seal.read_text())
 c = inc.read_text()
-source = Path('circuit.lean').read_text()
+source = Path('circuit.glean').read_text()
 def require(ok, why):
     if not ok:
         raise SystemExit('qbit nested layout rejected: ' + why)

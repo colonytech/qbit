@@ -129,7 +129,7 @@
     "entry": "nested/qrun",
     "theorem": "Universal.nested_program",
     "proof": "nested/proofs/universal.lean",
-    "law": "nested/circuit.lean",
+    "law": "nested/circuit.glean",
     "seal": "nested/generated/seal.json",
     "verify": "make recognize",
     "boundary_bytes": 4096,
@@ -141,6 +141,38 @@
       "circuit",
       "run",
       "pair"
+    ]
+  },
+  "stack": {
+    "schema": "colony.stack.v1",
+    "glean": {
+      "commit": "202a53a57a148ff6aeaba0f6b7dbda1efc02951c",
+      "version": "0.10.0",
+      "kernel": "src/glean/step.lean",
+      "sha256": "f9d05bcf4a90ab5ae5394a0d2a24a135be814fcebc1fe2c603f1c4f0a1056d59"
+    },
+    "laws": [
+      {
+        "file": "laws/exact_clifford_t.glean",
+        "sha256": "3ea601a296e4697d1ef2f7f8ee32c9f85546fab334a4af1f29cef58e0f50ec40",
+        "says": [
+          "gated: 153 instructions, seen 43bd9487214c140b, returned"
+        ]
+      },
+      {
+        "file": "laws/ghz_cavity.glean",
+        "sha256": "28c1f27a5c4de45f41abff8d2d88055c5f521cd216cf31c09ee30b9892d14b05",
+        "says": [
+          "turned: 2117 instructions, seen 04267f02a9bc4afe, returned"
+        ]
+      },
+      {
+        "file": "nested/circuit.glean",
+        "sha256": "f9c3cf868e06a097976600b8ea1771eeae12a2af89306f37b301ad4e1db2f84c",
+        "says": [
+          "planned: 42 instructions, seen 120cf243c6c464b3, returned"
+        ]
+      }
     ]
   }
 }

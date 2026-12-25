@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 
+/* the core held to the law. ghz_cavity.inc is what glean prints for laws/ghz_cavity.glean (make laws): each law out and its
+   way back. gates, coupling, clocks and one carrier cell go through the laws and through the core, and the two agree. */
 #include "ghz_cavity.inc"
 #include "../native/qbit.c"
 
@@ -16,7 +18,7 @@ static uint64_t fnv64(uint64_t h, uint64_t v) {
 int main(void) {
     ghz_cavity w;
     memset(&w, 0, sizeof(w));
-    w.cell[0] = ONE; w.cell[1] = ONE; w.cell[2] = ONE; w.cell[3] = ONE;
+    vacuum(&w);
     const ghz_cavity init_snap = w;
 
     uint64_t digest = 1469598103934665603ULL;

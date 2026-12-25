@@ -35,16 +35,33 @@ wasm/qbit.wasm: $(INPUT) makefile
 	mv $@.tmp $@
 lean:
 	python3 tools/prove.py
-laws: laws/exact_clifford_t.c laws/exact_clifford_t.inc laws/ghz_cavity.c laws/ghz_cavity.inc $(INPUT)
+# the laws are glean files. glean checks each, walks its journey out and back on one page and one bank, and holds that walk to
+# the c it prints on three builds. the nested cursor is one of them, and what glean prints for it is what the runner is built on.
+# then the core is held to each law: tools/law-*.c on the c glean prints, three ways.
+GLEAN_AT := .build/glean/.build/toolchain/bin/glean
+GLEAN ?= $(or $(shell command -v glean 2>/dev/null),$(GLEAN_AT))
+GLEAN_COMMIT := $(shell awk '/"stack"/{s=1} s && /"commit"/{gsub(/[^0-9a-f]/,"",$$2); print $$2; exit}' architecture-lock.json)
+$(GLEAN_AT):
+	@mkdir -p .build
+	@test -d .build/glean || git clone -q https://git.colony.technology/glean .build/glean
+	@git -C .build/glean fetch -q && git -C .build/glean checkout -q $(GLEAN_COMMIT)
+	@$(MAKE) -s -C .build/glean build
+laws: tools/law-exact-clifford-t.c tools/law-ghz-cavity.c $(INPUT) | $(if $(filter $(GLEAN_AT),$(GLEAN)),$(GLEAN_AT))
+	@"$(GLEAN)" --laws laws
+	@"$(GLEAN)" --run nested/circuit.glean
+	@"$(GLEAN)" --law nested/circuit.glean | cmp - nested/generated/circuit.inc
+	@"$(GLEAN)" --seal nested/circuit.glean | cmp - nested/generated/seal.json
 	@set -eu; d=$$(mktemp -d); trap 'rm -rf "$$d"' EXIT; \
-	 for name in exact_clifford_t ghz_cavity; do \
-	   $(CC) $(CFLAGS) -O3 -Ilaws "laws/$$name.c" -o "$$d/$$name-o3" -lm; \
-	   $(CC) $(CFLAGS) -O0 -Ilaws "laws/$$name.c" -o "$$d/$$name-o0" -lm; \
-	   $(CC) $(CFLAGS) -O2 -DGLEAN_TRUE -Ilaws "laws/$$name.c" -o "$$d/$$name-true" -lm; \
+	 for name in exact-clifford-t ghz-cavity; do \
+	   law=$$(echo "$$name" | tr - _); \
+	   "$(GLEAN)" --law "laws/$$law.glean" > "$$d/$$law.inc"; \
+	   $(CC) $(CFLAGS) -Wno-unused-function -O3 -I"$$d" "tools/law-$$name.c" -o "$$d/$$name-o3" -lm; \
+	   $(CC) $(CFLAGS) -Wno-unused-function -O0 -I"$$d" "tools/law-$$name.c" -o "$$d/$$name-o0" -lm; \
+	   $(CC) $(CFLAGS) -Wno-unused-function -O2 -DGLEAN_TRUE -I"$$d" "tools/law-$$name.c" -o "$$d/$$name-true" -lm; \
 	   O3=$$("$$d/$$name-o3"); O0=$$("$$d/$$name-o0"); TR=$$("$$d/$$name-true" 2>"$$d/$$name.w"); \
 	   test "$$O3" = "$$O0" && test "$$O3" = "$$TR"; \
 	   grep -Eq '^[0-9]+ numbers were asked for and 0 of them were wrong$$' "$$d/$$name.w"; \
-	   echo "$$name: $$O3"; \
+	   echo "the core held to the law: $$O3"; \
 	 done
 check: native wasm nested-check laws
 	node tools/verify.mjs
