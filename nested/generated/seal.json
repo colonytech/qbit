@@ -1,4 +1,4 @@
-{"glean": "0.13.0", "world": "cursor", "closed": true, "nested": true, "cursor_bytes": 72, "nest": [], "bytes": 72,
+{"glean": "0.14.0", "world": "cursor", "closed": true, "nested": true, "cursor_bytes": 72, "nest": [], "bytes": 72,
  "registers": [{"name": "root", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "clock", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "power", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "exchange", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "control", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "rotate", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [2]}, {"name": "mix", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}, {"name": "tradeSites", "type": "u64", "from": 0, "numbers": 18446744073709551616, "laid": [1]}],
  "lent": [],
  "fns": [],
